@@ -213,6 +213,21 @@ class ClinicServiceTests {
 	}
 
 	@Test
+	void shouldFindVetById() {
+		Optional<Vet> optionalVet = this.vets.findById(3);
+		assertThat(optionalVet).isPresent();
+		Vet vet = optionalVet.get();
+		assertThat(vet.getLastName()).isEqualTo("Douglas");
+		assertThat(vet.getNrOfSpecialties()).isEqualTo(2);
+	}
+
+	@Test
+	void shouldReturnEmptyForUnknownVetId() {
+		Optional<Vet> optionalVet = this.vets.findById(999);
+		assertThat(optionalVet).isEmpty();
+	}
+
+	@Test
 	@Transactional
 	void shouldAddNewVisitForPet() {
 		Optional<Owner> optionalOwner = this.owners.findById(6);
