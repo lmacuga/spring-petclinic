@@ -16,6 +16,8 @@
 
 package org.springframework.samples.petclinic.vet;
 
+import java.util.Optional;
+
 import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -76,7 +78,8 @@ class VetControllerTests {
 		given(this.vets.findAll()).willReturn(Lists.newArrayList(james(), helen()));
 		given(this.vets.findAll(any(Pageable.class)))
 			.willReturn(new PageImpl<Vet>(Lists.newArrayList(james(), helen())));
-
+		given(this.vets.findById(1)).willReturn(Optional.of(james()));
+		given(this.vets.findById(2)).willReturn(Optional.of(helen()));
 	}
 
 	@Test
@@ -95,6 +98,32 @@ class VetControllerTests {
 			.andExpect(status().isOk());
 		actions.andExpect(content().contentType(MediaType.APPLICATION_JSON))
 			.andExpect(jsonPath("$.vetList[0].id").value(1));
+	}
+
+	@Test
+	void testGetVetById() throws Exception {
+		mockMvc.perform(get("/vets/{vetId}", 1).accept(MediaType.APPLICATION_JSON))
+			.andExpect(status().isOk())
+			.andExpect(content().contentType(MediaType.APPLICATION_JSON))
+			.andExpect(jsonPath("$.id").value(1))
+			.andExpect(jsonPath("$.firstName").value("James"))
+			.andExpect(jsonPath("$.lastName").value("Carter"));
+	}
+
+	@Test
+	void testGetVetByIdWithSpecialties() throws Exception {
+		mockMvc.perform(get("/vets/{vetId}", 2).accept(MediaType.APPLICATION_JSON))
+			.andExpect(status().isOk())
+			.andExpect(content().contentType(MediaType.APPLICATION_JSON))
+			.andExpect(jsonPath("$.id").value(2))
+			.andExpect(jsonPath("$.firstName").value("Helen"))
+			.andExpect(jsonPath("$.specialties[0].name").value("radiology"));
+	}
+
+	@Test
+	void testGetVetByIdNotFound() throws Exception {
+		given(this.vets.findById(999)).willReturn(Optional.empty());
+		mockMvc.perform(get("/vets/{vetId}", 999).accept(MediaType.APPLICATION_JSON)).andExpect(status().isNotFound());
 	}
 
 }
