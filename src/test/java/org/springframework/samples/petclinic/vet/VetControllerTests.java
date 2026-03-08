@@ -16,6 +16,8 @@
 
 package org.springframework.samples.petclinic.vet;
 
+import java.util.Optional;
+
 import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -76,7 +78,8 @@ class VetControllerTests {
 		given(this.vets.findAll()).willReturn(Lists.newArrayList(james(), helen()));
 		given(this.vets.findAll(any(Pageable.class)))
 			.willReturn(new PageImpl<Vet>(Lists.newArrayList(james(), helen())));
-
+		given(this.vets.findById(1)).willReturn(Optional.of(james()));
+		given(this.vets.findById(99)).willReturn(Optional.empty());
 	}
 
 	@Test
@@ -95,6 +98,20 @@ class VetControllerTests {
 			.andExpect(status().isOk());
 		actions.andExpect(content().contentType(MediaType.APPLICATION_JSON))
 			.andExpect(jsonPath("$.vetList[0].id").value(1));
+	}
+
+	@Test
+	void testShowVetById() throws Exception {
+		mockMvc.perform(get("/vets/1").accept(MediaType.APPLICATION_JSON))
+			.andExpect(status().isOk())
+			.andExpect(content().contentType(MediaType.APPLICATION_JSON))
+			.andExpect(jsonPath("$.id").value(1))
+			.andExpect(jsonPath("$.firstName").value("James"));
+	}
+
+	@Test
+	void testShowVetByIdNotFound() throws Exception {
+		mockMvc.perform(get("/vets/99").accept(MediaType.APPLICATION_JSON)).andExpect(status().isNotFound());
 	}
 
 }
